@@ -2245,6 +2245,7 @@ function updateCustomersStatistics() {
 
 
 
+
 // Render customers and apply search and filters
 function renderAdminCustomers() {
   const searchTerm = customersSearch.value.trim().toLowerCase();
@@ -2359,20 +2360,21 @@ function renderAdminCustomers() {
           >
             Delete Customer
           </button>
+
           <button
-  type="button"
-  class="table-action"
-  data-force-delete-customer="${escapeHtml(customer.user_id)}"
-  style="color: #991b1b; font-weight: bold;"
->
-  Force Delete
-</button>
+            type="button"
+            class="table-action"
+            data-force-delete-customer="${escapeHtml(customer.user_id)}"
+            style="color: #991b1b; font-weight: bold;"
+          >
+            Force Delete
+          </button>
         </td>
       </tr>
     `;
   }).join('');
 
-  // Connect the Pause and Reactivate buttons
+  // Connect Pause and Reactivate buttons
   customersTableBody
     .querySelectorAll('[data-customer-status]')
     .forEach(button => {
@@ -2385,12 +2387,31 @@ function renderAdminCustomers() {
       });
     });
 
-  button
+  // Connect Delete Customer buttons
+  customersTableBody
+    .querySelectorAll('[data-delete-customer]')
+    .forEach(button => {
+      button.addEventListener('click', async () => {
+        await deleteAdminCustomer(
+          button.dataset.deleteCustomer,
+          button,
+          false
         );
       });
     });
 
-  //
+  // Connect Force Delete buttons
+  customersTableBody
+    .querySelectorAll('[data-force-delete-customer]')
+    .forEach(button => {
+      button.addEventListener('click', async () => {
+        await deleteAdminCustomer(
+          button.dataset.forceDeleteCustomer,
+          button,
+          true
+        );
+      });
+    });
 }
 
 // Pause or reactivate a customer
