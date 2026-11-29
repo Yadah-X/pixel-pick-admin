@@ -2480,8 +2480,9 @@ async function changeCustomerStatus(userId, newStatus, button) {
 }
 
 
-// Permanently delete a customer and their eligible associated records
-async function deleteAdminCustomer(userId, button) {
+
+// Permanently delete a customer and their associated records
+async function deleteAdminCustomer(userId, button, forceDelete = false) {
   if (!currentAdmin) {
     showMessage(customersMessage, 'Please sign in again.');
     return;
@@ -2503,20 +2504,34 @@ async function deleteAdminCustomer(userId, button) {
 
   const customerEmail = customer.email || 'No email address';
 
-  const confirmed = confirm(
-    `PERMANENTLY DELETE CUSTOMER?\n\n` +
-    `Name: ${customerName}\n` +
-    `Email: ${customerEmail}\n\n` +
-    `This will permanently delete this customer's account and eligible associated records.\n\n` +
-    `Customers with protected payment, winner or referral records cannot be deleted.\n\n` +
-    `This action cannot be undone.\n\n` +
-    `Are you absolutely sure?`
-  );
+  const confirmationMessage = forceDelete
+    ? (
+        `FORCE DELETE CUSTOMER?\n\n` +
+        `Name: ${customerName}\n` +
+        `Email: ${customerEmail}\n\n` +
+        `This will permanently delete this customer's account, entries, attempts, referral records and their own monthly winner records.\n\n` +
+        `Paid payment records will be protected. Other customers' records will not be deleted.\n\n` +
+        `This action cannot be undone.\n\n` +
+        `Are you absolutely sure you want to FORCE DELETE this customer?`
+      )
+    : (
+        `PERMANENTLY DELETE CUSTOMER?\n\n` +
+        `Name: ${customerName}\n` +
+        `Email: ${customerEmail}\n\n` +
+        `This will permanently delete this customer's account and eligible associated records.\n\n` +
+        `Customers with protected payment, winner or referral records cannot be deleted using this option.\n\n` +
+        `This action cannot be undone.\n\n` +
+        `Are you absolutely sure?`
+      );
+
+  const confirmed = confirm(confirmationMessage);
 
   if (!confirmed) return;
 
   button.disabled = true;
-  button.textContent = 'Deleting...';
+  button.textContent = forceDelete
+    ? 'Force deleting...'
+    : 'Deleting...';
 
   showMessage(customersMessage, 'Deleting customer account...');
 
@@ -2524,7 +2539,8 @@ async function deleteAdminCustomer(userId, button) {
     const { data, error } = await supabaseClient.rpc(
       'admin_delete_customer',
       {
-        p_user_id: userId
+        p_user_id: userId,
+        p_force: forceDelete
       }
     );
 
@@ -2540,7 +2556,9 @@ async function deleteAdminCustomer(userId, button) {
 
     showMessage(
       customersMessage,
-      `${customerEmail} and their eligible associated records were successfully deleted.`,
+      forceDelete
+        ? `${customerEmail} and their eligible associated records, including winner records, were successfully deleted.`
+        : `${customerEmail} and their eligible associated records were successfully deleted.`,
       true
     );
 
@@ -2553,7 +2571,9 @@ async function deleteAdminCustomer(userId, button) {
     );
 
     button.disabled = false;
-    button.textContent = 'Delete Customer';
+    button.textContent = forceDelete
+      ? 'Force Delete'
+      : 'Delete Customer';
   }
 }
 
