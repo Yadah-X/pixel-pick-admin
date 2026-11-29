@@ -2385,17 +2385,12 @@ function renderAdminCustomers() {
       });
     });
 
-  // Connect the Delete Customer buttons
-  customersTableBody
-    .querySelectorAll('[data-delete-customer]')
-    .forEach(button => {
-      button.addEventListener('click', async () => {
-        await deleteAdminCustomer(
-          button.dataset.deleteCustomer,
-          button
+  button
         );
       });
     });
+
+  //
 }
 
 // Pause or reactivate a customer
