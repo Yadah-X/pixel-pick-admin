@@ -2477,6 +2477,83 @@ async function changeCustomerStatus(userId, newStatus, button) {
 }
 
 
+// Permanently delete a customer and their eligible associated records
+async function deleteAdminCustomer(userId, button) {
+  if (!currentAdmin) {
+    showMessage(customersMessage, 'Please sign in again.');
+    return;
+  }
+
+  const customer = customersCache.find(
+    item => item.user_id === userId
+  );
+
+  if (!customer) {
+    showMessage(customersMessage, 'Customer account could not be found.');
+    return;
+  }
+
+  const customerName = [
+    customer.first_name,
+    customer.last_name
+  ].filter(Boolean).join(' ') || 'Name not provided';
+
+  const customerEmail = customer.email || 'No email address';
+
+  const confirmed = confirm(
+    `PERMANENTLY DELETE CUSTOMER?\n\n` +
+    `Name: ${customerName}\n` +
+    `Email: ${customerEmail}\n\n` +
+    `This will permanently delete this customer's account and eligible associated records.\n\n` +
+    `Customers with protected payment, winner or referral records cannot be deleted.\n\n` +
+    `This action cannot be undone.\n\n` +
+    `Are you absolutely sure?`
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = 'Deleting...';
+
+  showMessage(customersMessage, 'Deleting customer account...');
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'admin_delete_customer',
+      {
+        p_user_id: userId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true) {
+      throw new Error(
+        data?.message || 'Customer deletion could not be completed.'
+      );
+    }
+
+    await loadAdminCustomers();
+
+    showMessage(
+      customersMessage,
+      `${customerEmail} and their eligible associated records were successfully deleted.`,
+      true
+    );
+
+  } catch (error) {
+    console.error('Customer deletion error:', error);
+
+    showMessage(
+      customersMessage,
+      error.message || 'Unable to delete this customer.'
+    );
+
+    button.disabled = false;
+    button.textContent = 'Delete Customer';
+  }
+}
+
 // Customer search
 customersSearch.addEventListener(
   'input',
