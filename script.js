@@ -2359,6 +2359,14 @@ function renderAdminCustomers() {
           >
             Delete Customer
           </button>
+          <button
+  type="button"
+  class="table-action"
+  data-force-delete-customer="${escapeHtml(customer.user_id)}"
+  style="color: #991b1b; font-weight: bold;"
+>
+  Force Delete
+</button>
         </td>
       </tr>
     `;
