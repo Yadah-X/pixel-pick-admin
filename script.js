@@ -2244,6 +2244,7 @@ function updateCustomersStatistics() {
 }
 
 
+
 // Render customers and apply search and filters
 function renderAdminCustomers() {
   const searchTerm = customersSearch.value.trim().toLowerCase();
@@ -2349,6 +2350,15 @@ function renderAdminCustomers() {
           >
             ${actionLabel}
           </button>
+
+          <button
+            type="button"
+            class="table-action"
+            data-delete-customer="${escapeHtml(customer.user_id)}"
+            style="color: #dc2626;"
+          >
+            Delete Customer
+          </button>
         </td>
       </tr>
     `;
@@ -2366,8 +2376,19 @@ function renderAdminCustomers() {
         );
       });
     });
-}
 
+  // Connect the Delete Customer buttons
+  customersTableBody
+    .querySelectorAll('[data-delete-customer]')
+    .forEach(button => {
+      button.addEventListener('click', async () => {
+        await deleteAdminCustomer(
+          button.dataset.deleteCustomer,
+          button
+        );
+      });
+    });
+}
 
 // Pause or reactivate a customer
 async function changeCustomerStatus(userId, newStatus, button) {
