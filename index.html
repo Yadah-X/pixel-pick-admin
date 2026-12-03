@@ -270,13 +270,15 @@
   </div>
 </section>
       
+
 <section id="section-payments" class="page-section hidden">
   <div class="panel">
     <div class="section-heading">
       <div>
-        <h2>Payments Management</h2>
-        <p>View and monitor customer payments.</p>
+        <h2>Payment Verification</h2>
+        <p>Review customer payments and verify bank transfers.</p>
       </div>
+
       <button id="refreshPaymentsButton" class="primary-button" type="button">
         Refresh payments
       </button>
@@ -310,7 +312,7 @@
       <input
         id="paymentsSearch"
         type="search"
-        placeholder="Search customer, email, competition or PayFast reference..."
+        placeholder="Search customer, email, competition or PP payment reference..."
       >
 
       <select id="paymentsStatusFilter">
@@ -325,6 +327,13 @@
 
     <p id="paymentsResultCount">Showing 0 payments</p>
 
+    <p class="message">
+      <strong>Bank transfer verification:</strong>
+      Confirm that the actual funds have arrived in the Pixel Pick FNB
+      account before approving a payment. Do not rely on payment screenshots
+      alone.
+    </p>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -332,14 +341,16 @@
             <th>Customer</th>
             <th>Competition</th>
             <th>Amount</th>
+            <th>Payment method and reference</th>
             <th>Status</th>
-            <th>PayFast reference</th>
-            <th>Payment date</th>
+            <th>Payment details</th>
+            <th>Actions</th>
           </tr>
         </thead>
+
         <tbody id="paymentsTableBody">
           <tr>
-            <td colspan="6">Payments will appear here.</td>
+            <td colspan="7">Payments will appear here.</td>
           </tr>
         </tbody>
       </table>
