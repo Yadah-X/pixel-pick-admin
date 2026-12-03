@@ -1242,21 +1242,24 @@ document.getElementById('clearEntriesFiltersButton')
 document.getElementById('refreshEntriesButton')
   .addEventListener('click', loadAdminEntries);
 
+
 // ------------------------------------------------------
 // PAYMENTS MANAGEMENT
 // ------------------------------------------------------
 
-// Load real payment records from Supabase
+// Load payment records from the secure admin verification queue.
 async function loadAdminPayments() {
   if (!currentAdmin) return;
 
   paymentsTableBody.innerHTML =
-    '<tr><td colspan="6" class="empty-state">Loading payments...</td></tr>';
+    '<tr><td colspan="7" class="empty-state">Loading payments...</td></tr>';
 
   paymentsResultCount.textContent = 'Loading payments...';
   showMessage(paymentsMessage, '');
 
-  const { data, error } = await supabaseClient.rpc('get_admin_payments');
+  const { data, error } = await supabaseClient.rpc(
+    'get_admin_payment_verification_queue'
+  );
 
   if (error) {
     console.error('Admin payments loading error:', error);
@@ -1264,7 +1267,7 @@ async function loadAdminPayments() {
     paymentsCache = [];
 
     paymentsTableBody.innerHTML =
-      '<tr><td colspan="6" class="empty-state">Could not load payments.</td></tr>';
+      '<tr><td colspan="7" class="empty-state">Could not load payments.</td></tr>';
 
     paymentsResultCount.textContent = 'Payments could not be loaded.';
 
@@ -1289,7 +1292,7 @@ async function loadAdminPayments() {
 }
 
 
-// Update payment summary cards
+// Update payment summary cards.
 function updatePaymentsStatistics() {
   const total = paymentsCache.length;
 
@@ -1301,7 +1304,6 @@ function updatePaymentsStatistics() {
     payment => payment.status === 'pending'
   );
 
-  // Revenue only includes successfully paid payments.
   const revenue = paid.reduce(
     (sum, payment) => sum + Number(payment.amount_cents || 0),
     0
@@ -1321,7 +1323,23 @@ function updatePaymentsStatistics() {
 }
 
 
-// Render payment records and apply search and filters
+// Display payment status.
+function getAdminPaymentDisplayStatus(payment) {
+  const status = String(payment.status || '').toLowerCase();
+
+  if (
+    status === 'cancelled' &&
+    payment.expires_at &&
+    new Date(payment.expires_at).getTime() <= Date.now()
+  ) {
+    return 'checkout expired';
+  }
+
+  return status || 'unknown';
+}
+
+
+// Render payment records and apply search and filters.
 function renderAdminPayments() {
   const searchTerm = paymentsSearch.value.trim().toLowerCase();
   const statusFilter = paymentsStatusFilter.value;
@@ -1331,6 +1349,7 @@ function renderAdminPayments() {
       payment.customer_name,
       payment.customer_email,
       payment.competition_name,
+      payment.payment_reference,
       payment.payfast_payment_id,
       payment.payment_id,
       payment.entry_id
@@ -1351,7 +1370,7 @@ function renderAdminPayments() {
 
   if (filteredPayments.length === 0) {
     paymentsTableBody.innerHTML =
-      '<tr><td colspan="6" class="empty-state">No payments match your search or filters.</td></tr>';
+      '<tr><td colspan="7" class="empty-state">No payments match your search or filters.</td></tr>';
 
     return;
   }
@@ -1371,35 +1390,141 @@ function renderAdminPayments() {
       ? rawStatus
       : 'pending';
 
+    const displayStatus = getAdminPaymentDisplayStatus(payment);
+
+    const paymentMethod =
+      payment.payment_method === 'bank_transfer'
+        ? 'Bank Transfer'
+        : payment.payment_method === 'payfast'
+          ? 'PayFast'
+          : 'Not specified';
+
+    const reference =
+      payment.payment_reference ||
+      payment.payfast_payment_id ||
+      'Not available';
+
     const paymentDate = payment.paid_at || payment.created_at;
+
+    const isBankTransfer =
+      payment.payment_method === 'bank_transfer';
+
+    const isExpired =
+      payment.expires_at &&
+      new Date(payment.expires_at).getTime() <= Date.now();
+
+    let actions = '—';
+
+    if (isBankTransfer && safeStatus === 'pending' && !isExpired) {
+      actions = `
+        <button
+          type="button"
+          class="primary-button"
+          data-payment-action="approve"
+          data-payment-id="${escapeHtml(payment.payment_id)}"
+        >
+          Approve
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          data-payment-action="reject"
+          data-payment-id="${escapeHtml(payment.payment_id)}"
+        >
+          Reject
+        </button>
+      `;
+    } else if (
+      isBankTransfer &&
+      ['pending', 'cancelled'].includes(safeStatus) &&
+      isExpired
+    ) {
+      actions = `
+        <button
+          type="button"
+          class="primary-button"
+          data-payment-action="late-approve"
+          data-payment-id="${escapeHtml(payment.payment_id)}"
+        >
+          Approve Late Payment
+        </button>
+      `;
+    }
+
+    const verificationDetails = payment.verified_at
+      ? `
+        <span class="table-subtext">
+          Verified: ${escapeHtml(formatDate(payment.verified_at))}
+        </span>
+        <span class="table-subtext">
+          ${payment.late_approved ? 'Late approval' : 'Normal verification'}
+        </span>
+      `
+      : '';
+
+    const rejectionDetails = payment.rejection_reason
+      ? `
+        <span class="table-subtext">
+          Reason: ${escapeHtml(payment.rejection_reason)}
+        </span>
+      `
+      : '';
 
     return `
       <tr>
         <td>
           <strong>${escapeHtml(payment.customer_name || 'Name not provided')}</strong>
-          <span class="table-subtext">${escapeHtml(payment.customer_email || 'No email')}</span>
-        </td>
-
-        <td>
-          ${escapeHtml(payment.competition_name || 'Unknown competition')}
-        </td>
-
-        <td>
-          ${escapeHtml(formatCurrency(payment.amount_cents))}
-        </td>
-
-        <td>
-          <span class="status-pill status-${safeStatus}">
-            ${escapeHtml(safeStatus)}
+          <span class="table-subtext">
+            ${escapeHtml(payment.customer_email || 'No email')}
           </span>
         </td>
 
         <td>
-          ${escapeHtml(payment.payfast_payment_id || 'Not available')}
+          ${escapeHtml(payment.competition_name || 'Unknown competition')}
+          <span class="table-subtext">
+            Entry number: ${escapeHtml(payment.entry_number ?? 'Not available')}
+          </span>
         </td>
 
         <td>
-          ${escapeHtml(formatDate(paymentDate))}
+          ${escapeHtml(formatCurrency(payment.amount_cents))}
+          <span class="table-subtext">
+            ${escapeHtml(payment.currency || 'ZAR')}
+          </span>
+        </td>
+
+        <td>
+          <strong>${escapeHtml(paymentMethod)}</strong>
+          <span class="table-subtext">
+            ${escapeHtml(reference)}
+          </span>
+        </td>
+
+        <td>
+          <span class="status-pill status-${safeStatus}">
+            ${escapeHtml(displayStatus)}
+          </span>
+          ${verificationDetails}
+          ${rejectionDetails}
+        </td>
+
+        <td>
+          <span class="table-subtext">
+            Created: ${escapeHtml(formatDate(payment.created_at))}
+          </span>
+          <span class="table-subtext">
+            Expires: ${escapeHtml(formatDate(payment.expires_at))}
+          </span>
+          <span class="table-subtext">
+            Paid: ${escapeHtml(formatDate(payment.paid_at))}
+          </span>
+        </td>
+
+        <td>
+          <div class="payment-actions">
+            ${actions}
+          </div>
         </td>
       </tr>
     `;
@@ -1407,21 +1532,162 @@ function renderAdminPayments() {
 }
 
 
-// Payments search
+// Process administrator payment actions.
+async function handleAdminBankTransferAction(action, paymentId) {
+  if (!currentAdmin) return;
+
+  const payment = paymentsCache.find(
+    item => item.payment_id === paymentId
+  );
+
+  if (!payment) {
+    showMessage(paymentsMessage, 'Payment record could not be found.');
+    return;
+  }
+
+  if (action === 'approve') {
+    const confirmed = window.confirm(
+      `Have you confirmed that ${formatCurrency(payment.amount_cents)} ` +
+      `with reference ${payment.payment_reference} has actually arrived ` +
+      `in the Pixel Pick FNB account?`
+    );
+
+    if (!confirmed) return;
+  }
+
+  if (action === 'late-approve') {
+    const confirmed = window.confirm(
+      `This payment has expired. Have you verified that the actual funds ` +
+      `were received in the FNB account? Only approve if the funds are confirmed.`
+    );
+
+    if (!confirmed) return;
+  }
+
+  let rejectionReason = '';
+
+  if (action === 'reject') {
+    rejectionReason = window.prompt(
+      'Please enter the reason for rejecting this payment:'
+    );
+
+    if (rejectionReason === null) return;
+
+    rejectionReason = rejectionReason.trim();
+
+    if (!rejectionReason) {
+      showMessage(
+        paymentsMessage,
+        'A rejection reason is required.'
+      );
+      return;
+    }
+
+    if (rejectionReason.length > 500) {
+      showMessage(
+        paymentsMessage,
+        'The rejection reason cannot exceed 500 characters.'
+      );
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to reject this bank transfer?'
+    );
+
+    if (!confirmed) return;
+  }
+
+  showMessage(paymentsMessage, 'Processing payment action...');
+
+  let functionName;
+  let parameters;
+
+  if (action === 'approve') {
+    functionName = 'admin_approve_bank_transfer_payment';
+
+    parameters = {
+      p_order_id: paymentId
+    };
+  } else if (action === 'reject') {
+    functionName = 'admin_reject_bank_transfer_payment';
+
+    parameters = {
+      p_order_id: paymentId,
+      p_rejection_reason: rejectionReason
+    };
+  } else if (action === 'late-approve') {
+    functionName = 'admin_approve_late_bank_transfer_payment';
+
+    parameters = {
+      p_order_id: paymentId
+    };
+  } else {
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    functionName,
+    parameters
+  );
+
+  if (error) {
+    console.error('Payment action error:', error);
+
+    showMessage(
+      paymentsMessage,
+      error.message || 'The payment action could not be completed.'
+    );
+
+    return;
+  }
+
+  if (!data || data.ok !== true) {
+    showMessage(
+      paymentsMessage,
+      data?.message || 'The payment action could not be completed.'
+    );
+
+    return;
+  }
+
+  showMessage(
+    paymentsMessage,
+    data.message || 'Payment updated successfully.',
+    true
+  );
+
+  await loadAdminPayments();
+}
+
+
+// Payment action buttons.
+paymentsTableBody.addEventListener('click', event => {
+  const button = event.target.closest('button[data-payment-action]');
+
+  if (!button) return;
+
+  const action = button.dataset.paymentAction;
+  const paymentId = button.dataset.paymentId;
+
+  handleAdminBankTransferAction(action, paymentId);
+});
+
+
+// Payments search.
 paymentsSearch.addEventListener('input', renderAdminPayments);
 
 
-// Payment status filter
+// Payment status filter.
 paymentsStatusFilter.addEventListener(
   'change',
   renderAdminPayments
 );
 
 
-// Refresh payments
+// Refresh payments.
 document.getElementById('refreshPaymentsButton')
   .addEventListener('click', loadAdminPayments);
-
 
 // ------------------------------------------------------
 // CUSTOMERS MANAGEMENT
