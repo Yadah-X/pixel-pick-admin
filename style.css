@@ -581,3 +581,34 @@ td strong {
   z-index: 2;
   padding-bottom: 15px;
 }
+/* PAYMENT VERIFICATION ACTIONS */
+.payment-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 145px;
+}
+
+.payment-actions button {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.danger-button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #c93636;
+  font-weight: 700;
+}
+
+.danger-button:hover {
+  background: #a92727;
+}
+
+.danger-button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
