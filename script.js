@@ -1328,7 +1328,7 @@ function getAdminPaymentDisplayStatus(payment) {
   const status = String(payment.status || '').toLowerCase();
 
   if (
-    status === 'cancelled' &&
+    ['pending', 'cancelled'].includes(status) &&
     payment.expires_at &&
     new Date(payment.expires_at).getTime() <= Date.now()
   ) {
