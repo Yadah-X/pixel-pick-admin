@@ -1989,6 +1989,7 @@ async function selectAdminMonthlyWinner(attemptId) {
 }
 
 
+
 // Display previous winners
 function renderPreviousWinners() {
   if (!previousWinnersTableBody) return;
@@ -1996,7 +1997,7 @@ function renderPreviousWinners() {
   if (!previousWinnersCache.length) {
     previousWinnersTableBody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-state">
+        <td colspan="7" class="empty-state">
           No winners have been selected yet.
         </td>
       </tr>
@@ -2010,6 +2011,34 @@ function renderPreviousWinners() {
         winner.first_name,
         winner.last_name
       ].filter(Boolean).join(' ') || 'Unknown customer';
+
+      const isPublished = winner.is_published === true;
+
+      const publicationStatus = isPublished
+        ? 'Published'
+        : 'Not published';
+
+      let publicationAction = '';
+
+      if (
+        winner.status === 'confirmed' ||
+        winner.status === 'delivered'
+      ) {
+        publicationAction = `
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-toggle-winner-publication="${escapeHtml(winner.winner_id)}"
+            data-published="${isPublished}"
+          >
+            ${isPublished ? 'Unpublish' : 'Publish'}
+          </button>
+        `;
+      } else {
+        publicationAction = `
+          <small>Confirm winner first</small>
+        `;
+      }
 
       return `
         <tr>
@@ -2027,11 +2056,21 @@ function renderPreviousWinners() {
 
           <td>${escapeHtml(winner.status.replaceAll('_', ' '))}</td>
 
-          <td>${escapeHtml(formatDate(winner.selected_at))}</td>
+          <td>
+            ${publicationStatus}
+            ${
+              winner.published_at
+                ? `<br><small>${escapeHtml(formatDate(winner.published_at))}</small>`
+                : ''
+            }
+          </td>
+
+          <td>${publicationAction}</td>
         </tr>
       `;
     }).join('');
 }
+
 
 
 // Display monthly leaderboard
