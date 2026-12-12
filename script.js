@@ -1866,7 +1866,7 @@ async function loadAdminWinners() {
 
   if (previousWinnersTableBody) {
     previousWinnersTableBody.innerHTML =
-      '<tr><td colspan="6">Loading previous winners...</td></tr>';
+      '<tr><td colspan="7">Loading previous winners...</td></tr>';
   }
 
   showMessage(winnersMessage, '');
@@ -1882,7 +1882,7 @@ async function loadAdminWinners() {
 
     if (previousWinnersTableBody) {
       previousWinnersTableBody.innerHTML =
-        '<tr><td colspan="6">Could not load previous winners.</td></tr>';
+        '<tr><td colspan="7">Could not load previous winners.</td></tr>';
     }
 
     showMessage(
