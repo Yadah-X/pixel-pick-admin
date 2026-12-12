@@ -2992,6 +2992,18 @@ winnersLeaderboardBody?.addEventListener('click', async (event) => {
   await selectAdminMonthlyWinner(button.dataset.selectWinner);
 });
 
+// Handle Publish / Unpublish winner buttons
+previousWinnersTableBody?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-toggle-winner-publication]');
+
+  if (!button) return;
+
+  const winnerId = button.dataset.toggleWinnerPublication;
+  const isPublished = button.dataset.published !== 'true';
+
+  await toggleWinnerPublication(winnerId, isPublished);
+});
+
 // Refresh winners leaderboard
 document.getElementById('refreshWinnersBtn')
   ?.addEventListener('click', loadWinnerLeaderboard);
