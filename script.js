@@ -1988,6 +1988,53 @@ async function selectAdminMonthlyWinner(attemptId) {
   );
 }
 
+// Publish or unpublish a selected monthly winner
+async function toggleWinnerPublication(winnerId, isPublished) {
+  if (!currentAdmin) return;
+
+  const action = isPublished ? 'publish' : 'unpublish';
+
+  const confirmation = window.confirm(
+    `Are you sure you want to ${action} this winner?`
+  );
+
+  if (!confirmation) return;
+
+  showMessage(
+    winnersMessage,
+    isPublished ? 'Publishing winner...' : 'Unpublishing winner...'
+  );
+
+  const { error } = await supabaseClient.rpc(
+    'set_admin_winner_publication',
+    {
+      p_winner_id: winnerId,
+      p_is_published: isPublished
+    }
+  );
+
+  if (error) {
+    console.error('Winner publication error:', error);
+
+    showMessage(
+      winnersMessage,
+      error.message || 'Could not update winner publication.'
+    );
+
+    return;
+  }
+
+  await loadAdminWinners();
+
+  showMessage(
+    winnersMessage,
+    isPublished
+      ? 'Winner published successfully!'
+      : 'Winner unpublished successfully.',
+    true
+  );
+}
+
 
 
 // Display previous winners
