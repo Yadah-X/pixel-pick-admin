@@ -2307,6 +2307,31 @@ function openWinnerAnnouncementEditor(winnerId) {
   document.getElementById('winnerAnnouncementModal').hidden = false;
 }
 
+// Close winner announcement modal
+document.getElementById('closeWinnerAnnouncementModal')
+  ?.addEventListener('click', () => {
+    document.getElementById('winnerAnnouncementModal').hidden = true;
+  });
+
+// Close modal when clicking outside the content
+document.getElementById('winnerAnnouncementModal')
+  ?.addEventListener('click', (event) => {
+    if (event.target.id === 'winnerAnnouncementModal') {
+      event.target.hidden = true;
+    }
+  });
+
+// Close modal when pressing Escape
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    const modal = document.getElementById('winnerAnnouncementModal');
+
+    if (modal) {
+      modal.hidden = true;
+    }
+  }
+});
+
 // Save winner announcement and optional photo
 document.getElementById('saveWinnerAnnouncementBtn')
   ?.addEventListener('click', async () => {
