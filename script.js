@@ -3069,14 +3069,27 @@ winnersLeaderboardBody?.addEventListener('click', async (event) => {
   await selectAdminMonthlyWinner(button.dataset.selectWinner);
 });
 
-// Handle Publish / Unpublish winner buttons
+// Handle winner status and Publish / Unpublish buttons
 previousWinnersTableBody?.addEventListener('click', async (event) => {
-  const button = event.target.closest('[data-toggle-winner-publication]');
 
-  if (!button) return;
+  // Confirm winner or mark as delivered
+  const statusButton = event.target.closest('[data-winner-status]');
 
-  const winnerId = button.dataset.toggleWinnerPublication;
-  const isPublished = button.dataset.published !== 'true';
+  if (statusButton) {
+    const winnerId = statusButton.dataset.winnerStatus;
+    const newStatus = statusButton.dataset.newStatus;
+
+    await updateAdminWinnerStatus(winnerId, newStatus);
+    return;
+  }
+
+  // Publish or unpublish winner
+  const publicationButton = event.target.closest('[data-toggle-winner-publication]');
+
+  if (!publicationButton) return;
+
+  const winnerId = publicationButton.dataset.toggleWinnerPublication;
+  const isPublished = publicationButton.dataset.published !== 'true';
 
   await toggleWinnerPublication(winnerId, isPublished);
 });
