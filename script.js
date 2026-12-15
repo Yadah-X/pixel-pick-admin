@@ -3659,3 +3659,100 @@ supportDetailsPanel.addEventListener('click', event => {
 // ------------------------------------------------------
 
 checkExistingSession();
+// REMOVE WINNER PHOTO
+document.getElementById('removeWinnerPhotoBtn')
+  ?.addEventListener('click', async () => {
+
+    const winnerId =
+      document.getElementById('announcementWinnerId').value;
+
+    const winner = previousWinnersCache.find(
+      item => item.winner_id === winnerId
+    );
+
+    if (!winner || !winner.winner_image_url) {
+      alert('There is no saved winner photo to remove.');
+      return;
+    }
+
+    const confirmed = confirm(
+      'Are you sure you want to remove this winner photo?'
+    );
+
+    if (!confirmed) return;
+
+    const button = document.getElementById('removeWinnerPhotoBtn');
+    const status = document.getElementById('announcementMessageStatus');
+    const existingPhoto = document.getElementById('announcementExistingPhoto');
+
+    button.disabled = true;
+    button.textContent = 'Removing...';
+
+    try {
+      // Clear the saved photo URL from the database.
+      const { error: updateError } = await supabaseClient.rpc(
+        'remove_admin_winner_photo',
+        {
+          p_winner_id: winnerId
+        }
+      );
+
+      if (updateError) throw updateError;
+
+      // Remove the actual image from Supabase Storage.
+      const photoUrl = new URL(winner.winner_image_url);
+      const storageMarker =
+        '/storage/v1/object/public/winner-photos/';
+
+      const markerPosition =
+        photoUrl.pathname.indexOf(storageMarker);
+
+      if (markerPosition !== -1) {
+        const photoPath = decodeURIComponent(
+          photoUrl.pathname.substring(
+            markerPosition + storageMarker.length
+          )
+        );
+
+        if (photoPath) {
+          const { error: storageError } =
+            await supabaseClient.storage
+              .from('winner-photos')
+              .remove([photoPath]);
+
+          if (storageError) {
+            console.error(
+              'Photo removed from database, but Storage cleanup failed:',
+              storageError
+            );
+          }
+        }
+      }
+
+      // Update the local winner information.
+      winner.winner_image_url = null;
+
+      existingPhoto.src = '';
+      existingPhoto.style.display = 'none';
+
+      document.getElementById('announcementPhoto').value = '';
+
+      button.style.display = 'none';
+
+      status.textContent = 'Winner photo removed successfully.';
+
+      await loadAdminWinners();
+
+      alert('Winner photo removed successfully.');
+
+    } catch (error) {
+      console.error('Could not remove winner photo:', error);
+
+      status.textContent =
+        'Could not remove the winner photo. Please try again.';
+
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Remove Photo';
+    }
+  });
