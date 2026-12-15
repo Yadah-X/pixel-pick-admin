@@ -2271,6 +2271,41 @@ function renderWinnerLeaderboard() {
       `;
     }).join('');
 }
+// Open the winner announcement editor
+function openWinnerAnnouncementEditor(winnerId) {
+  const winner = previousWinnersCache.find(
+    item => item.winner_id === winnerId
+  );
+
+  if (!winner) {
+    alert('Winner details could not be found.');
+    return;
+  }
+
+  document.getElementById('announcementWinnerId').value =
+    winner.winner_id;
+
+  document.getElementById('announcementCompetition').value =
+    winner.competition_name || '';
+
+  document.getElementById('announcementPrize').value =
+    winner.prize_description || '';
+
+  document.getElementById('announcementMessage').value =
+    winner.announcement_message || '';
+
+  document.getElementById('announcementPhoto').value = '';
+
+  document.getElementById('announcementMessageStatus').textContent =
+    winner.winner_image_url
+      ? 'An existing winner photo is saved. Upload a new photo only if you want to replace it.'
+      : '';
+
+  document.getElementById('saveWinnerAnnouncementBtn').disabled = false;
+
+  document.getElementById('announcementWinnerId')
+    .scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 // ------------------------------------------------------
 // CUSTOMER SUPPORT MANAGEMENT
