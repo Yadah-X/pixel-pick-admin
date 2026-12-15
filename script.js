@@ -2381,14 +2381,18 @@ document.getElementById('saveWinnerAnnouncementBtn')
         updateData.winner_image_url = photoData.publicUrl;
       }
 
-      const { error: updateError } = await supabaseClient
-        .from('monthly_winners')
-        .update(updateData)
-        .eq('id', winnerId);
+      const { error: updateError } = await supabaseClient.rpc(
+  'set_admin_winner_announcement',
+  {
+    p_winner_id: winnerId,
+    p_winner_image_url: updateData.winner_image_url ?? null,
+    p_announcement_message: updateData.announcement_message
+  }
+);
 
-      if (updateError) {
-        throw updateError;
-      }
+if (updateError) {
+  throw updateError;
+}
 
       statusMessage.textContent = 'Winner announcement saved successfully.';
 
