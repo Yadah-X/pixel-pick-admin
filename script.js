@@ -2271,7 +2271,8 @@ function renderWinnerLeaderboard() {
       `;
     }).join('');
 }
-// Open the winner announcement editor
+
+// Open the winner announcement editor modal
 function openWinnerAnnouncementEditor(winnerId) {
   const winner = previousWinnersCache.find(
     item => item.winner_id === winnerId
@@ -2303,9 +2304,9 @@ function openWinnerAnnouncementEditor(winnerId) {
 
   document.getElementById('saveWinnerAnnouncementBtn').disabled = false;
 
-  document.getElementById('announcementWinnerId')
-    .scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('winnerAnnouncementModal').hidden = false;
 }
+
 // Save winner announcement and optional photo
 document.getElementById('saveWinnerAnnouncementBtn')
   ?.addEventListener('click', async () => {
