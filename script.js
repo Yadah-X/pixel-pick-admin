@@ -2297,13 +2297,18 @@ function openWinnerAnnouncementEditor(winnerId) {
 
   document.getElementById('announcementPhoto').value = '';
   const existingPhoto = document.getElementById('announcementExistingPhoto');
+const removePhotoButton = document.getElementById('removeWinnerPhotoBtn');
 
 if (winner.winner_image_url) {
   existingPhoto.src = winner.winner_image_url;
   existingPhoto.style.display = 'block';
+
+  removePhotoButton.style.display = 'inline-block';
 } else {
   existingPhoto.src = '';
   existingPhoto.style.display = 'none';
+
+  removePhotoButton.style.display = 'none';
 }
   
   document.getElementById('announcementMessageStatus').textContent =
