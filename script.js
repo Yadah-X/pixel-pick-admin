@@ -2086,6 +2086,7 @@ async function updateAdminWinnerStatus(winnerId, newStatus) {
   );
 }
 
+
 // Display previous winners
 function renderPreviousWinners() {
   if (!previousWinnersTableBody) return;
@@ -2113,6 +2114,32 @@ function renderPreviousWinners() {
       const publicationStatus = isPublished
         ? 'Published'
         : 'Not published';
+
+      let statusAction = '';
+
+      if (winner.status === 'pending_confirmation') {
+        statusAction = `
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-winner-status="${escapeHtml(winner.winner_id)}"
+            data-new-status="confirmed"
+          >
+            Confirm Winner
+          </button>
+        `;
+      } else if (winner.status === 'confirmed') {
+        statusAction = `
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-winner-status="${escapeHtml(winner.winner_id)}"
+            data-new-status="delivered"
+          >
+            Mark as Delivered
+          </button>
+        `;
+      }
 
       let publicationAction = '';
 
@@ -2161,13 +2188,14 @@ function renderPreviousWinners() {
             }
           </td>
 
-          <td>${publicationAction}</td>
+          <td>
+            ${statusAction}
+            ${publicationAction}
+          </td>
         </tr>
       `;
     }).join('');
 }
-
-
 
 // Display monthly leaderboard
 function renderWinnerLeaderboard() {
