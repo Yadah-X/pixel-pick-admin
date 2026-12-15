@@ -612,3 +612,78 @@ td strong {
   cursor: wait;
   opacity: .6;
 }
+
+/* WINNER ANNOUNCEMENT MODAL */
+#winnerAnnouncementModal[hidden] {
+  display: none !important;
+}
+
+#winnerAnnouncementModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  overflow-y: auto;
+}
+
+#winnerAnnouncementModal .modal-content {
+  background: #ffffff;
+  color: #222222;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+}
+
+#winnerAnnouncementModal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+#winnerAnnouncementModal .modal-header h3 {
+  margin: 0;
+}
+
+#winnerAnnouncementModal .modal-header button {
+  min-width: 38px;
+  padding: 6px 12px;
+  font-size: 22px;
+}
+
+#winnerAnnouncementModal .form-group {
+  margin-bottom: 18px;
+}
+
+#winnerAnnouncementModal .form-group input,
+#winnerAnnouncementModal .form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#winnerAnnouncementModal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  #winnerAnnouncementModal {
+    padding: 12px;
+  }
+
+  #winnerAnnouncementModal .modal-content {
+    padding: 20px;
+    max-height: 94vh;
+  }
+}
+/* END WINNER ANNOUNCEMENT MODAL */
