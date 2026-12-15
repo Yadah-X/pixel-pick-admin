@@ -833,8 +833,70 @@
           </tr>
         </tbody>
       </table>
-    </div>
+        </div>
   </div>
+
+  <!-- WINNER ANNOUNCEMENT EDITOR -->
+  <div class="panel">
+    <h3>Winner announcement</h3>
+    <p class="muted">
+      Select a published winner from the previous winners list to manage their announcement.
+    </p>
+
+    <input type="hidden" id="announcementWinnerId">
+
+    <div class="form-group">
+      <label for="announcementCompetition">Competition</label>
+      <input
+        type="text"
+        id="announcementCompetition"
+        readonly
+        placeholder="Competition name will appear here"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="announcementPrize">Prize description</label>
+      <textarea
+        id="announcementPrize"
+        rows="2"
+        readonly
+        placeholder="Prize description will appear here"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="announcementPhoto">Winner photo (optional)</label>
+      <input
+        type="file"
+        id="announcementPhoto"
+        accept="image/png,image/jpeg,image/webp"
+      >
+      <p class="field-help">Accepted formats: JPG, PNG and WebP.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="announcementMessage">Announcement message (optional)</label>
+      <textarea
+        id="announcementMessage"
+        rows="4"
+        maxlength="500"
+        placeholder="Write a short congratulatory message..."
+      ></textarea>
+    </div>
+
+    <p id="announcementMessageStatus" class="message" role="status"></p>
+
+    <button
+      type="button"
+      id="saveWinnerAnnouncementBtn"
+      class="btn btn-primary"
+      disabled
+    >
+      Save announcement
+    </button>
+  </div>
+  <!-- END WINNER ANNOUNCEMENT EDITOR -->
 
 </section>
 
