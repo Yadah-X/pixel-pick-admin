@@ -2306,6 +2306,76 @@ function openWinnerAnnouncementEditor(winnerId) {
   document.getElementById('announcementWinnerId')
     .scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
+// Save winner announcement and optional photo
+document.getElementById('saveWinnerAnnouncementBtn')
+  ?.addEventListener('click', async () => {
+
+    const saveButton = document.getElementById('saveWinnerAnnouncementBtn');
+    const winnerId = document.getElementById('announcementWinnerId').value;
+    const message = document.getElementById('announcementMessage').value.trim();
+    const photoInput = document.getElementById('announcementPhoto');
+    const photoFile = photoInput.files[0];
+    const statusMessage = document.getElementById('announcementMessageStatus');
+
+    if (!winnerId) {
+      statusMessage.textContent = 'Please select a winner first.';
+      return;
+    }
+
+    saveButton.disabled = true;
+    statusMessage.textContent = 'Saving announcement...';
+
+    try {
+      const updateData = {
+        announcement_message: message || null
+      };
+
+      // Upload a new photo only if one was selected
+      if (photoFile) {
+        const safeFileName = photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const photoPath = `${winnerId}/${Date.now()}-${safeFileName}`;
+
+        const { error: uploadError } = await supabaseClient
+          .storage
+          .from('winner-photos')
+          .upload(photoPath, photoFile, {
+            upsert: false,
+            contentType: photoFile.type
+          });
+
+        if (uploadError) {
+          throw uploadError;
+        }
+
+        const { data: photoData } = supabaseClient
+          .storage
+          .from('winner-photos')
+          .getPublicUrl(photoPath);
+
+        updateData.winner_image_url = photoData.publicUrl;
+      }
+
+      const { error: updateError } = await supabaseClient
+        .from('monthly_winners')
+        .update(updateData)
+        .eq('id', winnerId);
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      statusMessage.textContent = 'Winner announcement saved successfully.';
+
+      await loadAdminWinners();
+
+    } catch (error) {
+      console.error('Winner announcement error:', error);
+      statusMessage.textContent =
+        error.message || 'Could not save the winner announcement.';
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
 
 // ------------------------------------------------------
 // CUSTOMER SUPPORT MANAGEMENT
