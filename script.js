@@ -2035,7 +2035,56 @@ async function toggleWinnerPublication(winnerId, isPublished) {
   );
 }
 
+// Confirm a winner or mark a winner as delivered
+async function updateAdminWinnerStatus(winnerId, newStatus) {
+  if (!currentAdmin) return;
 
+  const action = newStatus === 'confirmed'
+    ? 'confirm this winner'
+    : 'mark this winner as delivered';
+
+  const confirmation = window.confirm(
+    `Are you sure you want to ${action}?`
+  );
+
+  if (!confirmation) return;
+
+  showMessage(
+    winnersMessage,
+    newStatus === 'confirmed'
+      ? 'Confirming winner...'
+      : 'Updating winner delivery status...'
+  );
+
+  const { error } = await supabaseClient.rpc(
+    'set_admin_winner_status',
+    {
+      p_winner_id: winnerId,
+      p_status: newStatus
+    }
+  );
+
+  if (error) {
+    console.error('Winner status update error:', error);
+
+    showMessage(
+      winnersMessage,
+      error.message || 'Could not update winner status.'
+    );
+
+    return;
+  }
+
+  await loadAdminWinners();
+
+  showMessage(
+    winnersMessage,
+    newStatus === 'confirmed'
+      ? 'Winner confirmed successfully!'
+      : 'Winner marked as delivered successfully!',
+    true
+  );
+}
 
 // Display previous winners
 function renderPreviousWinners() {
