@@ -2296,7 +2296,16 @@ function openWinnerAnnouncementEditor(winnerId) {
     winner.announcement_message || '';
 
   document.getElementById('announcementPhoto').value = '';
+  const existingPhoto = document.getElementById('announcementExistingPhoto');
 
+if (winner.winner_image_url) {
+  existingPhoto.src = winner.winner_image_url;
+  existingPhoto.style.display = 'block';
+} else {
+  existingPhoto.src = '';
+  existingPhoto.style.display = 'none';
+}
+  
   document.getElementById('announcementMessageStatus').textContent =
     winner.winner_image_url
       ? 'An existing winner photo is saved. Upload a new photo only if you want to replace it.'
