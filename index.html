@@ -836,12 +836,22 @@
         </div>
   </div>
 
-  <!-- WINNER ANNOUNCEMENT EDITOR -->
-  <div class="panel">
-    <h3>Winner announcement</h3>
-    <p class="muted">
-      Select a published winner from the previous winners list to manage their announcement.
-    </p>
+ 
+<!-- WINNER ANNOUNCEMENT EDITOR MODAL -->
+<div id="winnerAnnouncementModal" class="modal-overlay" hidden>
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <h3>Edit Winner Announcement</h3>
+
+      <button
+        type="button"
+        id="closeWinnerAnnouncementModal"
+        class="btn btn-secondary"
+      >
+        &times;
+      </button>
+    </div>
 
     <input type="hidden" id="announcementWinnerId">
 
@@ -887,16 +897,20 @@
 
     <p id="announcementMessageStatus" class="message" role="status"></p>
 
-    <button
-      type="button"
-      id="saveWinnerAnnouncementBtn"
-      class="btn btn-primary"
-      disabled
-    >
-      Save announcement
-    </button>
+    <div class="modal-actions">
+      <button
+        type="button"
+        id="saveWinnerAnnouncementBtn"
+        class="btn btn-primary"
+        disabled
+      >
+        Save announcement
+      </button>
+    </div>
+
   </div>
-  <!-- END WINNER ANNOUNCEMENT EDITOR -->
+</div>
+<!-- END WINNER ANNOUNCEMENT EDITOR MODAL -->
 
 </section>
 
