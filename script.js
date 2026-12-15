@@ -3084,8 +3084,17 @@ winnersLeaderboardBody?.addEventListener('click', async (event) => {
   await selectAdminMonthlyWinner(button.dataset.selectWinner);
 });
 
-// Handle winner status and Publish / Unpublish buttons
+// Handle winner status, publication and announcement buttons
 previousWinnersTableBody?.addEventListener('click', async (event) => {
+
+  // Edit winner announcement
+  const editButton = event.target.closest('[data-edit-winner-announcement]');
+
+  if (editButton) {
+    const winnerId = editButton.dataset.editWinnerAnnouncement;
+    openWinnerAnnouncementEditor(winnerId);
+    return;
+  }
 
   // Confirm winner or mark as delivered
   const statusButton = event.target.closest('[data-winner-status]');
