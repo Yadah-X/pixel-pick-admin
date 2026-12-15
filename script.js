@@ -2188,9 +2188,24 @@ function renderPreviousWinners() {
             }
           </td>
 
-          <td>
+                    <td>
             ${statusAction}
             ${publicationAction}
+
+            ${
+              winner.status === 'confirmed' ||
+              winner.status === 'delivered'
+                ? `
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-edit-winner-announcement="${escapeHtml(winner.winner_id)}"
+                  >
+                    Edit Announcement
+                  </button>
+                `
+                : ''
+            }
           </td>
         </tr>
       `;
