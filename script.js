@@ -1413,18 +1413,52 @@ function renderAdminPayments() {
       payment.expires_at &&
       new Date(payment.expires_at).getTime() <= Date.now();
 
+    const assignedQuestionCount =
+      Number(payment.assigned_question_count || 0);
+
+    const answeredQuestionCount =
+      Number(payment.answered_question_count || 0);
+
+    const hasEligibleSubmittedAttempt =
+      payment.attempt_status === 'submitted' &&
+      assignedQuestionCount === 10 &&
+      answeredQuestionCount === 10;
+
+    let approvalBlockedReason = '';
+
+    if (!payment.attempt_id) {
+      approvalBlockedReason = 'No competition attempt is linked to this entry.';
+    } else if (payment.attempt_status !== 'submitted') {
+      approvalBlockedReason =
+        'The competition attempt is ' +
+        String(payment.attempt_status || 'missing').replaceAll('_', ' ') +
+        ', not submitted.';
+    } else if (assignedQuestionCount !== 10) {
+      approvalBlockedReason =
+        'The attempt does not contain all 10 assigned questions.';
+    } else if (answeredQuestionCount !== 10) {
+      approvalBlockedReason =
+        'The attempt does not contain all 10 submitted answers.';
+    }
+
     let actions = '—';
 
     if (isBankTransfer && safeStatus === 'pending' && !isExpired) {
       actions = `
-        <button
-          type="button"
-          class="primary-button"
-          data-payment-action="approve"
-          data-payment-id="${escapeHtml(payment.payment_id)}"
-        >
-          Approve
-        </button>
+        ${hasEligibleSubmittedAttempt ? `
+          <button
+            type="button"
+            class="primary-button"
+            data-payment-action="approve"
+            data-payment-id="${escapeHtml(payment.payment_id)}"
+          >
+            Approve
+          </button>
+        ` : `
+          <span class="table-subtext" title="${escapeHtml(approvalBlockedReason)}">
+            Approval unavailable: ${escapeHtml(approvalBlockedReason)}
+          </span>
+        `}
 
         <button
           type="button"
@@ -1440,7 +1474,7 @@ function renderAdminPayments() {
       ['pending', 'cancelled'].includes(safeStatus) &&
       isExpired
     ) {
-      actions = `
+      actions = hasEligibleSubmittedAttempt ? `
         <button
           type="button"
           class="primary-button"
@@ -1449,6 +1483,10 @@ function renderAdminPayments() {
         >
           Approve Late Payment
         </button>
+      ` : `
+        <span class="table-subtext" title="${escapeHtml(approvalBlockedReason)}">
+          Late approval unavailable: ${escapeHtml(approvalBlockedReason)}
+        </span>
       `;
     }
 
@@ -1626,10 +1664,28 @@ async function handleAdminBankTransferAction(action, paymentId) {
     return;
   }
 
-  const { data, error } = await supabaseClient.rpc(
-    functionName,
-    parameters
-  );
+  let data;
+  let error;
+
+  try {
+    const result = await supabaseClient.rpc(
+      functionName,
+      parameters
+    );
+
+    data = result.data;
+    error = result.error;
+  } catch (requestError) {
+    console.error('Payment action request failed:', requestError);
+
+    showMessage(
+      paymentsMessage,
+      requestError?.message ||
+        'The payment request could not reach the server. Please refresh and try again.'
+    );
+
+    return;
+  }
 
   if (error) {
     console.error('Payment action error:', error);
@@ -1665,12 +1721,29 @@ async function handleAdminBankTransferAction(action, paymentId) {
 paymentsTableBody.addEventListener('click', event => {
   const button = event.target.closest('button[data-payment-action]');
 
-  if (!button) return;
+  if (!button || button.disabled) return;
 
   const action = button.dataset.paymentAction;
   const paymentId = button.dataset.paymentId;
+  const originalLabel = button.textContent.trim();
 
-  handleAdminBankTransferAction(action, paymentId);
+  button.disabled = true;
+  button.textContent = 'Processing...';
+
+  handleAdminBankTransferAction(action, paymentId)
+    .catch(error => {
+      console.error('Unexpected payment action error:', error);
+      showMessage(
+        paymentsMessage,
+        error?.message || 'The payment action failed unexpectedly.'
+      );
+    })
+    .finally(() => {
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    });
 });
 
 
